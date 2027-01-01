@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -46,3 +49,11 @@ jobs:
           name: Jarvis-apk
           path: projeto/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publicar a atualização
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$((100 + GITHUB_RUN_NUMBER))"
+          cp projeto/app/build/outputs/apk/debug/app-debug.apk jarvis.apk
+          gh release create "$v" jarvis.apk --title "Jarvis $v" --notes "Atualização automática" --latest || gh release upload "$v" jarvis.apk --clobber
